@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- Empty inline icon: stops the browser fetching /favicon.ico, which
+         lives outside the space's routes and fails auth. -->
+    <link rel="icon" href="data:," />
+    <title>黄昏咖啡店的约定·3D</title>
+    <!-- Critical boot shell: inline styles + markup so the very first
+         paint (before any JS/CSS bundle arrives over a slow link) is a
+         loading screen with title and stage text, never a white/black
+         blank page. React removes #boot-shell once the lobby renders;
+         a watchdog offers retry if the bundle never arrives. -->
+    <style>
+      html, body { margin: 0; background: #2a1a12; }
+      #boot-shell {
+        position: fixed; inset: 0; z-index: 9999;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        padding: 24px; text-align: center; color: #fff3e2;
+        background: linear-gradient(to bottom, #3b2417, #2a1a12 55%, #1d1009);
+        font-family: "Songti SC", "STSong", "Noto Serif SC", "SimSun", serif;
+      }
+      #boot-shell .cup {
+        position: relative; width: 96px; height: 56px; margin-top: 10px;
+        border: 2px solid rgba(247,168,184,.7); border-top-width: 2px;
+        border-radius: 6px 6px 32px 32px; background: rgba(255,246,232,.08);
+      }
+      #boot-shell .cup::before {
+        content: ""; position: absolute; left: 8px; right: 8px; top: 6px; height: 10px;
+        border-radius: 999px; background: #8a5a33;
+      }
+      #boot-shell .cup::after {
+        content: ""; position: absolute; right: -20px; top: 8px; width: 22px; height: 30px;
+        border: 2px solid rgba(247,168,184,.7); border-left: 0; border-radius: 0 999px 999px 0;
+      }
+      #boot-shell .steam { display: flex; gap: 12px; align-items: flex-end; height: 34px; }
+      #boot-shell .steam span {
+        width: 5px; height: 30px; border-radius: 999px;
+        background: linear-gradient(to top, rgba(255,243,226,0), rgba(255,243,226,.9));
+        animation: boot-steam 1.9s ease-in-out infinite;
+      }
+      #boot-shell .steam span:nth-child(2) { animation-delay: .45s; }
+      #boot-shell .steam span:nth-child(3) { animation-delay: .9s; }
+      @keyframes boot-steam {
+        0% { transform: translateY(6px) scaleX(1); opacity: 0; }
+        35% { opacity: .85; }
+        100% { transform: translateY(-16px) scaleX(1.6); opacity: 0; }
+      }
+      #boot-shell h1 { font-size: 26px; font-weight: 600; margin: 26px 0 0; }
+      #boot-shell .stage { margin: 12px 0 0; font-size: 15px; color: #f7a8b8; }
+      #boot-shell .hint { margin: 8px 0 0; font-size: 13px; color: #d8bfa5; line-height: 1.6; }
+      #boot-shell .bar {
+        margin-top: 20px; width: min(280px, 76vw); height: 10px; overflow: hidden;
+        border-radius: 999px; background: rgba(255,243,226,.15);
+      }
+      #boot-shell .bar i {
+        display: block; height: 100%; width: 40%; border-radius: 999px;
+        background: linear-gradient(to right, #ff9e64, #f7a8b8);
+        animation: boot-slide 1.4s ease-in-out infinite;
+      }
+      @keyframes boot-slide {
+        0% { transform: translateX(-110%); }
+        100% { transform: translateX(280%); }
+      }
+      #boot-shell .retry {
+        display: none; margin-top: 22px; border: 0; cursor: pointer;
+        border-radius: 999px; background: #e2607a; color: #fff;
+        padding: 12px 34px; font-size: 17px; font-family: inherit;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #boot-shell .steam span, #boot-shell .bar i { animation: none; }
+      }
+    </style>
+    
+  <link rel="stylesheet" crossorigin href="./assets/index-9kyjhgqa.css"><script type="module" crossorigin src="./assets/index-g7eeqps7.js"></script></head>
+  <body>
+    <div id="boot-shell" role="status" aria-label="游戏加载中">
+      <div class="steam" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="cup" aria-hidden="true"></div>
+      <h1>黄昏咖啡店的约定 · 3D</h1>
+      <p class="stage" id="boot-stage">正在下载游戏程序…</p>
+      <div class="bar" aria-hidden="true"><i></i></div>
+      <p class="hint" id="boot-hint">网络慢时这里会多停一会儿，画面不是卡死了。<br />大厅出来后，咖啡店模型会在后台继续下载并显示 MB 进度。</p>
+      <button class="retry" id="boot-retry" type="button">重新加载</button>
+    </div>
+    <div
+      data-generated-space-root=""
+    ></div>
+    <script>
+      // Boot watchdog: if the JS bundle has not taken over in 30s (slow
+      // or broken link), say so and offer retry instead of spinning
+      // forever. React sets window.__cafeBooted and removes this shell.
+      (function () {
+        var started = Date.now();
+        var stage = document.getElementById("boot-stage");
+        var hint = document.getElementById("boot-hint");
+        var retry = document.getElementById("boot-retry");
+        retry.addEventListener("click", function () { location.reload(); });
+        var timer = setInterval(function () {
+          if (window.__cafeBooted) { clearInterval(timer); return; }
+          var secs = Math.round((Date.now() - started) / 1000);
+          if (secs >= 30) {
+            stage.textContent = "下载超时，游戏程序还没到";
+            hint.textContent = "可能是网络太慢或链接中断。检查网络后点下面重新加载。";
+            retry.style.display = "block";
+            clearInterval(timer);
+          } else if (secs >= 6) {
+            stage.textContent = "正在下载游戏程序… 已等待 " + secs + " 秒";
+          }
+        }, 1000);
+      })();
+    </script>
+  </body>
+</html>
